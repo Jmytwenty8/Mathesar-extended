@@ -16,6 +16,7 @@ import { schemas } from './schemas';
 import { servers } from './servers';
 import { tables } from './tables';
 import { users } from './users';
+import { value_maps } from './value_maps';
 
 /** Mathesar's JSON-RPC API */
 export const api = buildRpcApi({
@@ -36,5 +37,6 @@ export const api = buildRpcApi({
     servers,
     tables,
     users,
+    value_maps,
   },
 });

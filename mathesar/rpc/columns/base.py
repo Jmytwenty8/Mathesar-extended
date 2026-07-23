@@ -18,6 +18,10 @@ from mathesar.rpc.utils import connect
 from mathesar.utils.columns import get_columns_meta_data
 from mathesar.utils.download_links import reset_file_column_mash
 from mathesar.utils.tables import set_table_meta_data
+from mathesar.utils.value_maps import (
+    get_applicable_value_map_entries,
+    list_value_maps,
+)
 
 
 class TypeOptions(TypedDict, total=False):
@@ -376,7 +380,21 @@ def list_with_metadata(*, table_oid: int, database_id: int, **kwargs) -> list:
     metadata_map = {
         c.attnum: ColumnMetaDataBlob.from_model(c) for c in column_metadata
     }
-    return [col | {"metadata": metadata_map.get(col["id"])} for col in column_info]
+    value_map_entries_by_name = {
+        vm.column_name: vm.entries for vm in list_value_maps(database_id)
+    }
+
+    def _with_metadata(col):
+        meta = metadata_map.get(col["id"])
+        entries = get_applicable_value_map_entries(
+            col["name"], meta, value_map_entries_by_name
+        )
+        if entries is not None:
+            # Read-only field hydrated for display; not part of the settable blob.
+            meta = {**(meta or {}), "value_map_entries": entries}
+        return col | {"metadata": meta}
+
+    return [_with_metadata(col) for col in column_info]
 
 
 @mathesar_rpc_method(name="columns.reset_mash", auth="superuser")

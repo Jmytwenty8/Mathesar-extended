@@ -8,6 +8,7 @@
   import DatabaseRoleConfiguration from '@mathesar/pages/database/settings/role-configuration/RoleConfiguration.svelte';
   import DatabaseRoles from '@mathesar/pages/database/settings/roles/Roles.svelte';
   import DatabasePageSettingsWrapper from '@mathesar/pages/database/settings/SettingsWrapper.svelte';
+  import DatabaseValueMaps from '@mathesar/pages/database/settings/value-maps/ValueMaps.svelte';
 
   const databaseContext = DatabaseRouteContext.get();
   $: DatabaseSettingsRouteContext.construct($databaseContext);
@@ -29,5 +30,8 @@
   </EventfulRoute>
   <EventfulRoute path="/roles" onLoad={() => setSection('roles')}>
     <DatabaseRoles />
+  </EventfulRoute>
+  <EventfulRoute path="/value-maps" onLoad={() => setSection('valueMaps')}>
+    <DatabaseValueMaps />
   </EventfulRoute>
 </DatabasePageSettingsWrapper>

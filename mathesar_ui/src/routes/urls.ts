@@ -25,6 +25,10 @@ export function getDatabaseRolesUrl(databaseId: number): string {
   return `${getDatabasePageSettingsSectionUrl(databaseId)}roles/`;
 }
 
+export function getDatabaseValueMapsUrl(databaseId: number): string {
+  return `${getDatabasePageSettingsSectionUrl(databaseId)}value-maps/`;
+}
+
 export function getSchemaPageUrl(databaseId: number, schemaId: number): string {
   return `${getDatabasePageSchemasSectionUrl(databaseId)}${schemaId}/`;
 }

@@ -171,11 +171,28 @@ export class ColumnsDataStore extends EventHandler<{
     }
 
     const { apiContext } = this;
+
+    // `value_map_entries` is a read-only field injected on the client (see the
+    // value-maps store / processedColumns derivation); it is not a settable
+    // column-metadata field, so strip it from every payload.
+    const cleanedChanges = new Map<number, ColumnMetadata | null>();
+    for (const [columnId, displayOptions] of changes.entries()) {
+      if (displayOptions == null) {
+        cleanedChanges.set(columnId, displayOptions);
+      } else {
+        const settable: ColumnMetadata = { ...displayOptions };
+        delete settable.value_map_entries;
+        cleanedChanges.set(columnId, settable);
+      }
+    }
+
     function* getApiRequests() {
-      for (const [columnId, displayOptions] of changes.entries()) {
+      for (const [columnId, displayOptions] of cleanedChanges.entries()) {
         yield api.columns.metadata.set({
           ...apiContext,
-          column_meta_data_list: [{ attnum: columnId, ...displayOptions }],
+          column_meta_data_list: [
+            { attnum: columnId, ...(displayOptions ?? {}) },
+          ],
         });
       }
     }
@@ -183,8 +200,15 @@ export class ColumnsDataStore extends EventHandler<{
 
     this.fetchedColumns.update((columns) =>
       columns.map((column) => {
-        const metadata = changes.get(column.id);
-        return metadata === undefined ? column : { ...column, metadata };
+        if (!cleanedChanges.has(column.id)) {
+          return column;
+        }
+        const update = cleanedChanges.get(column.id);
+        // Merge (not replace) so a partial write — e.g. a column resize sending
+        // only `display_width` — does not wipe sibling metadata keys.
+        const metadata =
+          update == null ? update : { ...column.metadata, ...update };
+        return { ...column, metadata };
       }),
     );
     await this.dispatch('columnPatched');

@@ -7,13 +7,18 @@
     getDatabaseCollaboratorsUrl,
     getDatabaseRoleConfigurationUrl,
     getDatabaseRolesUrl,
+    getDatabaseValueMapsUrl,
   } from '@mathesar/routes/urls';
   import { LinkMenuItem, Menu, MenuHeading } from '@mathesar-component-library';
 
   const databaseSettingsContext = DatabaseSettingsRouteContext.get();
   $: ({ database } = $databaseSettingsContext);
 
-  type Section = 'roleConfiguration' | 'collaborators' | 'roles';
+  type Section =
+    | 'roleConfiguration'
+    | 'collaborators'
+    | 'roles'
+    | 'valueMaps';
   let section = 'roles';
 
   export function setSection(_section: Section) {
@@ -50,6 +55,12 @@
         active={section === 'collaborators'}
       >
         {$_('collaborators')}
+      </LinkMenuItem>
+      <LinkMenuItem
+        href={getDatabaseValueMapsUrl(database.id)}
+        active={section === 'valueMaps'}
+      >
+        Value maps
       </LinkMenuItem>
     </Menu>
   </div>

@@ -28,8 +28,11 @@
   import ColumnTypeSpecifierTag from './ColumnTypeSpecifierTag.svelte';
   import JoinedColumnTooltipContent from './JoinedColumnTooltipContent.svelte';
   import SetDefaultValue from './SetDefaultValue.svelte';
+  import ValueMapConfiguration from './ValueMapConfiguration.svelte';
 
   const tabularData = getTabularDataStoreFromContext();
+
+  let valueMapSectionOpen = false;
 
   $: ({ table, allColumns, selection, selectedCellData } = $tabularData);
   $: ({ currentRoleOwns } = table.currentAccess);
@@ -157,6 +160,18 @@
     >
       {#key column}
         <ColumnFormatting {column} />
+      {/key}
+    </InspectorSection>
+  {/if}
+
+  {#if column && !isView && !column.linkFk && ['text', 'uuid'].includes(column.abstractType.identifier)}
+    <InspectorSection title="Value map" bind:isOpen={valueMapSectionOpen}>
+      {#key column}
+        <ValueMapConfiguration
+          {column}
+          databaseId={table.schema.database.id}
+          columnsDataStore={$tabularData.columnsDataStore}
+        />
       {/key}
     </InspectorSection>
   {/if}

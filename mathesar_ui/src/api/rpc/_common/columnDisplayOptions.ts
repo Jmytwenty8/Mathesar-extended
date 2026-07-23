@@ -42,6 +42,14 @@ export type DateFormat = 'none' | 'us' | 'eu' | 'friendly' | 'iso';
 
 export type TimeFormat = '24hr' | '12hr' | '24hrLong' | '12hrLong';
 
+/** A single value→label mapping entry for a value-map column. */
+export interface ValueMapEntry {
+  /** The underlying value stored in the column. */
+  value: string;
+  /** The human-readable label displayed for that value. */
+  label: string;
+}
+
 /**
  * The column metadata values, typed as we need in order to render them in the
  * UI.
@@ -91,11 +99,24 @@ export interface RequiredColumnMetadata {
    * If non-null, the column is treated as a user column.
    */
   user_display_field: 'full_name' | 'email' | 'username' | null;
+
+  /**
+   * When true, any name-scoped value map that would otherwise apply to this
+   * column is ignored, so the column displays its raw value.
+   */
+  value_map_disabled: boolean;
 }
 
 /** The column metadata values, types as we get them from the API. */
 export type ColumnMetadata = {
   [K in keyof RequiredColumnMetadata]?: RequiredColumnMetadata[K] | null;
+} & {
+  /**
+   * Read-only. Hydrated by the backend (`columns.list_with_metadata`) when a
+   * name-scoped value map applies to this column, so cells can resolve labels
+   * synchronously. Never sent back on write (see `ColumnMetadataBlob`).
+   */
+  value_map_entries?: ValueMapEntry[] | null;
 };
 
 export const defaultColumnMetadata: RequiredColumnMetadata = {
@@ -115,6 +136,7 @@ export const defaultColumnMetadata: RequiredColumnMetadata = {
   display_width: DEFAULT_COLUMN_WIDTH_PX,
   file_backend: null,
   user_display_field: null,
+  value_map_disabled: false,
 };
 
 /**

@@ -256,6 +256,9 @@ class ColumnMetaData(BaseModel):
         max_length=50,
         null=True
     )
+    # When True, an applicable name-scoped ValueMap is ignored for this specific
+    # column, so it displays its raw value. See the ValueMap model.
+    value_map_disabled = models.BooleanField(default=False)
 
     class Meta:
         constraints = [
@@ -270,6 +273,30 @@ class ColumnMetaData(BaseModel):
                     & models.Q(num_min_frac_digits__lte=models.F("num_max_frac_digits"))
                 ),
                 name="frac_digits_integrity"
+            )
+        ]
+
+
+class ValueMap(BaseModel):
+    """
+    An application-owned dictionary mapping stored column values to human labels.
+
+    A value map is scoped to a `column_name` within a `database`, so it applies to
+    every column with that name across all of the database's schemas and tables
+    (unless disabled per-column via `ColumnMetaData.value_map_disabled`). The
+    mapping lives only in Mathesar's internal database; the connected user database
+    is never modified. Values with no matching entry fall back to their raw value.
+    """
+    database = models.ForeignKey('Database', on_delete=models.CASCADE)
+    column_name = models.CharField(max_length=255)
+    # A list of {"value": <str>, "label": <str>} dicts.
+    entries = models.JSONField(default=list)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["database", "column_name"],
+                name="unique_value_map_per_column_name"
             )
         ]
 

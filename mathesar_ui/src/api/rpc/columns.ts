@@ -133,7 +133,9 @@ export interface ColumnPatchSpec {
   default?: ColumnDefault | null;
 }
 
-type ColumnMetadataBlob = ColumnMetadata & { attnum: number };
+type ColumnMetadataBlob = Omit<ColumnMetadata, 'value_map_entries'> & {
+  attnum: number;
+};
 
 export const columns = {
   list: rpcMethodTypeContainer<
